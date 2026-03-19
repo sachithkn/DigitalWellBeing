@@ -16,11 +16,13 @@ plugins {
 repositories {
     // Use Maven Central for resolving dependencies.
     mavenCentral()
+	google()
 }
 
 dependencies {
     // Use the Kotlin JUnit 5 integration.
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
+    implementation("org.xerial:sqlite-jdbc:3.45.1.0")
 
     // Use the JUnit 5 integration.
     testImplementation(libs.junit.jupiter.engine)
