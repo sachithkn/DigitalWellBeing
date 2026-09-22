@@ -11,13 +11,13 @@ class ApplicationDetailsExtractor{
 			if(lines.isNotEmpty()){
 				val listArray = lines[0].split(">>")
 				val app = extractAppDetails(listArray)
-				return splitAppDetails(app.split(","))
+				return splitAppDetails(app.split(","),message)
 			}
 		}
 		return null
 	}
 
-	fun splitAppDetails(appArray:List<String>): AppDetails{
+	fun splitAppDetails(appArray:List<String>,message:String): AppDetails{
 		var appName = ""
 		var appDetails = ""
 		for(i in appArray.indices){
@@ -27,7 +27,7 @@ class ApplicationDetailsExtractor{
 				appDetails += appArray[i]
 			}
 		}
-		return AppDetails(appName,appDetails, Calendar.getInstance().timeInMillis)
+		return AppDetails(appName,appDetails, Calendar.getInstance().timeInMillis,message)
 	}
 
 	fun extractAppDetails(listArray:List<String>):String{

@@ -15,6 +15,7 @@ class DataBaseHelper{
 	val columnId = "ID"
 	val columnAppName ="APP_NAME"
 	val columnAppDetails = "APP_DETAILS"
+	val columnMessage = "APP_MESSAGE"
 	val columnStartTime = "START_TIME"
 	val columnEndTime = "END_TIME"
 	val columnDuration = "DURATION"
@@ -24,6 +25,7 @@ class DataBaseHelper{
 		dir.mkdirs()
 		connectToDB()
 		createTable()
+		//alterTable()
 	}
 
 	fun connectToDB(){
@@ -43,10 +45,25 @@ class DataBaseHelper{
 		}
 	}
 
+	fun alterTable(){
+		val alterTableQuery = """ALTER TABLE $tableName ADD $columnMessage TEXT"""
+		if(connection != null){
+			connection!!.createStatement().execute(alterTableQuery)
+		}
+	}
+
 	fun readData():List<AppDetails>{
 		val appList = mutableListOf<AppDetails>()
 		val columnTotal = "total"
-		val query = """SELECT $columnAppName,$columnAppDetails,SUM($columnDuration) as $columnTotal FROM $tableName GROUP BY $columnAppName"""
+
+		val cal = Calendar.getInstance();
+		cal.set(Calendar.HOUR,0)
+		cal.set(Calendar.MINUTE,0)
+		cal.set(Calendar.SECOND,0)
+		val time = cal.time.toString()
+
+		val query = """SELECT $columnAppName,$columnAppDetails,$columnMessage,SUM($columnDuration) as $columnTotal FROM $tableName WHERE $columnStartTime > '$time' AND $columnMessage IS NOT NULL GROUP BY $columnAppName"""
+		//val query = """SELECT $columnAppName,$columnAppDetails,SUM($columnDuration) as $columnTotal FROM $tableName GROUP BY $columnAppName"""
 		if(connection != null){
 			val result = connection!!.createStatement().executeQuery(query)
 			while(result.next()){
@@ -54,7 +71,10 @@ class DataBaseHelper{
 					AppDetails(
 						result.getString(columnAppName),
 						result.getString(columnAppDetails),
-						result.getLong(columnTotal)))
+						result.getLong(columnTotal),
+						result.getString(columnMessage)
+					)
+				)
 			}
 		}
 		return appList
@@ -71,9 +91,12 @@ class DataBaseHelper{
 			val endDate = calEnd.time.toString()
 
 			val duration = endTime - startTime
+			val appName = appDetails.appName.replace("'","''");
+			val mes = appDetails.appDetails.replace("'","''")
+			val appDetails = appDetails.appDetails.replace("'","''")
 			val insert = """
-			INSERT INTO $tableName ($columnAppName, $columnAppDetails, $columnEndTime, $columnStartTime, $columnDuration)
-			VALUES ('${appDetails.appName}', '${appDetails.appDetails}', '$endDate', '$startDate', '$duration')
+			INSERT INTO $tableName ($columnAppName, $columnAppDetails, $columnEndTime, $columnStartTime, $columnDuration,$columnMessage)
+			VALUES ('$appName','$appDetails', '$endDate', '$startDate', '$duration','$mes')
 			"""
 			connection!!.createStatement().execute(insert)
 		}	
